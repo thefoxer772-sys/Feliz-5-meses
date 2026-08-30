@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinco Meses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#120c08;
+    --bg-warm:#231609;
+    --film:#0a0705;
+    --amber:#e0a458;
+    --amber-soft:#f2c98a;
+    --cream:#f3e6c9;
+    --wine:#7a3030;
+    --grain-op:0.05;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg-deep);
+    color:var(--cream);
+    font-family:'Jost',sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{background:var(--wine);color:var(--cream);}
+
+  /* film grain overlay */
+  .grain-overlay{
+    position:fixed;inset:0;pointer-events:none;z-index:999;
+    opacity:var(--grain-op);mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    overflow:hidden;
+    background:radial-gradient(ellipse 60% 50% at 50% 40%, #2c1c0d 0%, var(--bg-deep) 70%);
+  }
+
+  /* ---------- AMBIENT LAMP LIGHT (fixed, follows cursor, persists through scroll) ---------- */
+  :root{
+    --mx:50%;
+    --my:14%;
+    --dark-op:0;
+  }
+
+  /* darkens the page away from the cursor (local vignette) + a bit more depending on zone; sits under the light layer */
+  .ambient-dark{
+    position:fixed;
+    inset:0;
+    z-index:38;
+    background:
+      radial-gradient(circle at var(--mx) var(--my), transparent 0%, transparent 12%, rgba(0,0,0,0.42) 65%),
+      radial-gradient(circle at var(--mx) var(--my), transparent 0%, transparent 20%, rgba(0,0,0,var(--dark-op)) 95%);
+    pointer-events:none;
+  }
+
+  .ambient-light{
+    position:fixed;
+    inset:0;
+    z-index:40;
+    overflow:hidden;
+    pointer-events:none;
+    mix-blend-mode:screen;
+  }
+
+  .ambient-beam{
+    position:absolute;
+    top:var(--my);
+    left:var(--mx);
+    width:75vmax;
+    height:75vmax;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(224,164,88,0.26) 0%, rgba(224,164,88,0.12) 28%, transparent 62%);
+    filter:blur(2px);
+    transition:left 0.55s cubic-bezier(.22,.61,.36,1), top 0.55s cubic-bezier(.22,.61,.36,1);
+    animation:lamp-flicker 7s ease-in-out infinite;
+  }
+  @keyframes lamp-flicker{
+    0%,100%{opacity:0.85;}
+    50%{opacity:1;}
+  }
+
+  .ambient-glow{
+    position:absolute;
+    top:var(--my);
+    left:var(--mx);
+    width:30vw;
+    height:26vh;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(ellipse at 50% 50%, rgba(255,224,170,0.34), transparent 70%);
+    transition:left 0.7s cubic-bezier(.22,.61,.36,1), top 0.7s cubic-bezier(.22,.61,.36,1);
+    animation:lamp-breathe 6s ease-in-out infinite;
+  }
+  @keyframes lamp-breathe{
+    0%,100%{opacity:0.6;}
+    50%{opacity:1;}
+  }
+
+  .light-particle{
+    position:absolute;
+    border-radius:50%;
+    background:var(--amber-soft);
+    opacity:0;
+    animation-name:particle-flicker;
+    animation-timing-function:ease-in-out;
+    animation-iteration-count:infinite;
+    will-change:opacity,transform;
+  }
+  @keyframes particle-flicker{
+    0%,100%{opacity:0;transform:translateY(0) scale(0.8);}
+    50%{opacity:var(--p-op,0.85);transform:translateY(-6px) scale(1);}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .ambient-beam,.ambient-glow,.light-particle{animation:none;}
+    .ambient-dark{transition:none;}
+  }
+
+  .hero-content{position:relative;z-index:2;padding:0 24px;}
+
+  .hero-eyebrow{
+    font-family:'Special Elite',monospace;
+    font-size:12px;
+    letter-spacing:0.35em;
+    color:var(--amber);
+    opacity:0.8;
+    margin-bottom:22px;
+  }
+
+  .hero-title{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(3rem,11vw,7rem);
+    line-height:0.95;
+    color:var(--cream);
+    text-shadow:0 0 40px rgba(224,164,88,0.25);
+  }
+
+  .hero-title span{
+    display:inline-block;
+    opacity:0;
+    filter:blur(6px);
+    animation:flicker-in 0.9s ease forwards;
+  }
+
+  @keyframes flicker-in{
+    0%{opacity:0;filter:blur(6px);transform:translateY(8px);}
+    40%{opacity:0.6;}
+    55%{opacity:0.2;}
+    70%{opacity:0.9;}
+    100%{opacity:1;filter:blur(0);transform:translateY(0);}
+  }
+
+  .hero-date{
+    margin-top:20px;
+    font-family:'Jost',sans-serif;
+    font-size:14px;
+    letter-spacing:0.15em;
+    color:var(--amber-soft);
+    opacity:0;
+    animation:fade-up 1s ease forwards;
+    animation-delay:2.1s;
+  }
+
+  @keyframes fade-up{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:0.85;transform:translateY(0);}
+  }
+
+  .scroll-cue{
+    margin-top:56px;
+    background:none;
+    border:1px solid rgba(243,230,201,0.25);
+    color:var(--cream);
+    font-family:'Jost',sans-serif;
+    font-size:11px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    padding:12px 22px;
+    border-radius:999px;
+    cursor:pointer;
+    opacity:0;
+    animation:fade-up 1s ease forwards;
+    animation-delay:2.6s;
+    transition:border-color 0.3s, color 0.3s, background 0.3s;
+  }
+  .scroll-cue:hover{
+    border-color:var(--amber);
+    color:var(--amber-soft);
+    background:rgba(224,164,88,0.08);
+  }
+  .scroll-cue:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+
+  /* ---------- FILM REEL SECTION ---------- */
+  .reel-section{
+    padding:100px 0 120px;
+    background:linear-gradient(var(--bg-deep), var(--bg-warm) 20%, var(--bg-warm) 80%, var(--bg-deep));
+    position:relative;
+  }
+
+  .reel-label{
+    text-align:center;
+    font-family:'Special Elite',monospace;
+    font-size:11px;
+    letter-spacing:0.3em;
+    color:var(--amber);
+    opacity:0.7;
+    margin-bottom:48px;
+  }
+
+  .filmstrip-wrap{
+    max-width:100%;
+    overflow:hidden;
+  }
+
+  .filmstrip{
+    display:flex;
+    gap:2px;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    padding:0 8vw 24px;
+    cursor:grab;
+    scrollbar-width:thin;
+    scrollbar-color:var(--amber) transparent;
+  }
+  .filmstrip.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none;}
+  .filmstrip::-webkit-scrollbar{height:6px;}
+  .filmstrip::-webkit-scrollbar-thumb{background:rgba(224,164,88,0.4);border-radius:4px;}
+
+  .frame{
+    flex:0 0 auto;
+    width:min(78vw,360px);
+    scroll-snap-align:center;
+    background:var(--film);
+    border:1px solid rgba(224,164,88,0.15);
+    display:flex;
+    flex-direction:column;
+    opacity:0;
+    transform:translateY(30px);
+    transition:opacity 0.8s ease, transform 0.8s ease;
+  }
+  .frame.visible{opacity:1;transform:translateY(0);}
+
+  .sprockets{
+    height:16px;
+    background-image:repeating-linear-gradient(to right, var(--bg-deep) 0 10px, transparent 10px 22px);
+    background-position:6px center;
+    position:relative;
+  }
+  .sprockets::before{
+    content:'';
+    position:absolute;inset:0;
+    background-image:repeating-linear-gradient(to right, transparent 0 6px, var(--film) 6px 16px, transparent 16px 22px);
+  }
+
+  .frame-art{
+    padding:30px 26px 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:180px;
+  }
+  .frame-art svg{width:100%;height:100%;stroke:var(--amber-soft);}
+
+  .frame-caption{
+    padding:14px 26px 30px;
+    text-align:center;
+  }
+
+  .frame-number{
+    display:inline-block;
+    font-family:'Special Elite',monospace;
+    font-size:11px;
+    letter-spacing:0.2em;
+    color:var(--amber);
+    border:1px solid rgba(224,164,88,0.4);
+    padding:3px 10px;
+    border-radius:999px;
+    margin-bottom:14px;
+  }
+
+  .frame-caption h3{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:1.5rem;
+    color:var(--cream);
+    margin-bottom:10px;
+  }
+
+  .frame-caption p{
+    font-size:14px;
+    line-height:1.6;
+    color:rgba(243,230,201,0.75);
+    font-weight:300;
+  }
+
+  .reel-hint{
+    text-align:center;
+    margin-top:8px;
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:rgba(243,230,201,0.4);
+  }
+
+  /* ---------- LETTER SECTION ---------- */
+  /* ---------- CINEMA ---------- */
+  .cinema-section{
+    padding:30px 24px 130px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    background:linear-gradient(var(--bg-deep), var(--bg-warm) 30%, var(--bg-deep));
+  }
+
+  .cinema-frame{
+    width:100%;
+    max-width:1180px;
+    position:relative;
+  }
+
+  .pediment{
+    height:52px;
+    background:linear-gradient(180deg, #241608, #150c07);
+    border:1px solid rgba(224,164,88,0.35);
+    border-bottom:2px solid var(--amber);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+    box-shadow:0 -10px 30px rgba(224,164,88,0.05) inset;
+  }
+  .pediment-line{
+    flex:1;
+    max-width:220px;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(224,164,88,0.55));
+  }
+  .pediment-line:last-child{
+    background:linear-gradient(90deg, rgba(224,164,88,0.55), transparent);
+  }
+  .pediment-medallion{
+    width:38px;height:38px;
+    flex:0 0 auto;
+    border-radius:50%;
+    border:2px solid var(--amber);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--amber-soft);
+    font-size:15px;
+    background:radial-gradient(circle, rgba(224,164,88,0.18), transparent 70%);
+    box-shadow:0 0 16px rgba(224,164,88,0.4), inset 0 0 6px rgba(224,164,88,0.3);
+  }
+
+  .marquee{
+    display:flex;
+    justify-content:space-evenly;
+    align-items:center;
+    padding:14px 30px;
+    background:linear-gradient(180deg, #1c120a, var(--bg-warm));
+    border-left:1px solid rgba(224,164,88,0.2);
+    border-right:1px solid rgba(224,164,88,0.2);
+  }
+  .marquee span{
+    width:9px;height:9px;
+    border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 0 10px 2px rgba(224,164,88,0.65), inset 0 0 1px rgba(0,0,0,0.4);
+    animation:bulb 1.6s ease-in-out infinite;
+  }
+  .marquee span:nth-child(odd){animation-delay:0.4s;}
+  .marquee span:nth-child(3n){animation-delay:0.8s;}
+  @keyframes bulb{
+    0%,100%{opacity:0.2;}
+    50%{opacity:1;}
+  }
+
+  .marquee-title{
+    text-align:center;
+    font-family:'Special Elite',monospace;
+    font-size:11px;
+    letter-spacing:0.4em;
+    color:var(--amber);
+    opacity:0.75;
+    padding:8px 0 2px;
+    background:linear-gradient(180deg, #1c120a, var(--bg-warm));
+    border-left:1px solid rgba(224,164,88,0.2);
+    border-right:1px solid rgba(224,164,88,0.2);
+  }
+
+  .frame-trim{
+    position:relative;
+    padding:14px;
+    border-radius:14px;
+    background:rgba(224,164,88,0.05);
+    box-shadow:
+      0 40px 100px rgba(0,0,0,0.6),
+      0 0 0 1px rgba(224,164,88,0.18),
+      0 0 50px 10px rgba(224,164,88,0.10),
+      inset 0 0 40px rgba(224,164,88,0.06);
+  }
+  .frame-trim::before{
+    content:'';
+    position:absolute;
+    inset:6px;
+    border-radius:10px;
+    border:1px solid rgba(224,164,88,0.12);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .screen-wrap{
+    position:relative;
+    z-index:2;
+    display:flex;
+    align-items:stretch;
+    background:var(--film);
+    border-radius:8px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,0.5), inset 0 0 40px rgba(0,0,0,0.6);
+    overflow:hidden;
+  }
+
+  .curtain{
+    flex:0 0 7%;
+    position:relative;
+    background:
+      repeating-conic-gradient(from 200deg at 50% 42%, rgba(255,255,255,0.12) 0deg 4deg, transparent 4deg 15deg),
+      linear-gradient(100deg, rgba(255,255,255,0.12) 0%, transparent 10%, transparent 42%, rgba(255,255,255,0.07) 58%, transparent 74%),
+      radial-gradient(ellipse 160% 70% at 15% 0%, rgba(255,220,200,0.16), transparent 55%),
+      linear-gradient(90deg,
+        #1a0505 0%, #3d0f0f 5%, #6b1717 10%, #94201f 13%, #6b1717 16%, #3d0f0f 19%,
+        #140404 23%, #4a1212 29%, #7c1c1c 34%, #a52424 37%, #7c1c1c 40%, #4a1212 44%,
+        #100303 48%, #3a0e0e 54%, #661616 60%, #8f1f1f 64%, #661616 68%, #3a0e0e 72%,
+        #1a0505 77%, #2c0a0a 83%, #571414 89%, #7e1d1d 93%, #571414 97%, #1a0505 100%);
+    box-shadow:inset -14px 0 30px rgba(0,0,0,0.7), inset 5px 0 14px rgba(0,0,0,0.5), inset 0 0 40px rgba(0,0,0,0.35);
+    clip-path:polygon(0 0, 100% 0, 100% 96%, 88% 100%, 74% 95%, 60% 100%, 46% 95%, 32% 100%, 18% 95%, 0 100%);
+    -webkit-mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.5) 22%, black 55%, black 100%);
+    mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.5) 22%, black 55%, black 100%);
+  }
+  .curtain.right{transform:scaleX(-1);}
+
+  .curtain::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;height:20px;
+    background-image:
+      repeating-radial-gradient(circle at 11px 2px, rgba(0,0,0,0.35) 0 4px, transparent 5px 11px),
+      repeating-radial-gradient(circle at 11px -3px, rgba(255,238,210,0.55) 0 5px, transparent 6px 11px);
+    opacity:0.9;
+  }
+
+  .curtain::after{
+    content:'';
+    position:absolute;
+    left:50%;top:42%;
+    width:22px;height:42px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 42'%3E%3Ccircle cx='12' cy='7' r='6' fill='%23e0a458'/%3E%3Cpath d='M6 13 Q6 16 6 22 M9.5 13 Q9.5 17 9 27 M12 13 L12 30 M14.5 13 Q14.5 17 15 27 M18 13 Q18 16 18 22' stroke='%23e0a458' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-size:contain;
+    background-repeat:no-repeat;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,0.5));
+    transform:translateX(-50%);
+  }
+
+  .screen{
+    position:relative;
+    flex:1;
+    aspect-ratio:16/9;
+    background:#000;
+  }
+  .screen iframe{
+    position:absolute;inset:0;
+    width:100%;height:100%;
+    border:0;
+  }
+  .screen-vignette{
+    position:absolute;inset:0;
+    pointer-events:none;
+    box-shadow:inset 0 0 90px 22px rgba(0,0,0,0.65);
+    background:radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.35) 100%);
+  }
+
+  .cinema-shelf{
+    height:18px;
+    margin-top:0;
+    background:linear-gradient(180deg, rgba(164,130,63,0.35), rgba(107,79,36,0.2) 40%, transparent 100%);
+    border-top:1px solid rgba(224,164,88,0.2);
+    box-shadow:0 14px 26px rgba(0,0,0,0.45);
+  }
+
+  @media (max-width:700px){
+    .curtain{flex-basis:10%;}
+    .marquee{padding:10px 16px;}
+    .marquee span{width:6px;height:6px;}
+    .pediment{gap:10px;height:44px;}
+    .pediment-medallion{width:30px;height:30px;font-size:12px;}
+  }
+
+  .letter-section{
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:100px 24px;
+    background:radial-gradient(ellipse 70% 60% at 50% 50%, #2c1c0d 0%, var(--bg-deep) 75%);
+    position:relative;
+  }
+
+  .envelope{
+    width:min(320px,80vw);
+    cursor:pointer;
+    position:relative;
+    perspective:1000px;
+  }
+
+  .envelope-body{
+    background:var(--wine);
+    border:1px solid rgba(224,164,88,0.3);
+    height:180px;
+    border-radius:4px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    padding-bottom:18px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,0.5);
+    transition:transform 0.4s ease;
+  }
+
+  .envelope-body p{
+    font-family:'Special Elite',monospace;
+    font-size:11px;
+    letter-spacing:0.15em;
+    color:var(--amber-soft);
+    opacity:0.85;
+    text-transform:uppercase;
+  }
+
+  .envelope-flap{
+    position:absolute;
+    top:0;left:0;right:0;
+    height:0;width:0;
+    border-left:160px solid transparent;
+    border-right:160px solid transparent;
+    border-top:100px solid #612424;
+    transform-origin:top center;
+    transition:transform 0.6s cubic-bezier(.65,.05,.36,1);
+    z-index:2;
+  }
+  .envelope.open .envelope-flap{transform:rotateX(180deg);}
+  .envelope.open .envelope-body{transform:translateY(6px);}
+
+  .envelope-seal{
+    position:absolute;
+    top:38px;left:50%;
+    transform:translateX(-50%);
+    width:34px;height:34px;
+    border-radius:50%;
+    background:var(--amber);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    color:var(--wine);
+    font-size:16px;
+    z-index:3;
+    box-shadow:0 3px 10px rgba(0,0,0,0.4);
+    transition:opacity 0.3s ease, transform 0.3s ease;
+  }
+  .envelope.open .envelope-seal{opacity:0;transform:translateX(-50%) scale(0.4);}
+
+  .letter{
+    max-width:520px;
+    margin-top:40px;
+    background:var(--cream);
+    color:#3a2a17;
+    padding:48px 40px;
+    border-radius:2px;
+    box-shadow:0 30px 70px rgba(0,0,0,0.55);
+    opacity:0;
+    max-height:0;
+    overflow:hidden;
+    transition:opacity 0.8s ease 0.3s, max-height 0.9s ease 0.2s, margin 0.9s ease 0.2s, padding 0.9s ease 0.2s;
+  }
+  .letter.open{
+    opacity:1;
+    max-height:900px;
+    margin-top:40px;
+  }
+
+  .letter p{
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.35rem;
+    line-height:1.7;
+    font-style:italic;
+    margin-bottom:18px;
+  }
+
+  .letter .signature{
+    text-align:right;
+    font-weight:600;
+    margin-top:28px;
+    margin-bottom:0;
+  }
+
+  footer{
+    text-align:center;
+    padding:40px 20px 60px;
+    font-family:'Special Elite',monospace;
+    font-size:10px;
+    letter-spacing:0.3em;
+    color:rgba(243,230,201,0.35);
+  }
+
+  /* ---------- PALABRAS ---------- */
+  .words-cta{
+    padding:20px 24px 100px;
+    display:flex;
+    justify-content:center;
+    background:var(--bg-deep);
+  }
+
+  .words-button{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:1.25rem;
+    color:var(--cream);
+    background:linear-gradient(180deg, rgba(224,164,88,0.08), transparent);
+    border:1px solid rgba(224,164,88,0.45);
+    padding:16px 40px;
+    border-radius:999px;
+    cursor:pointer;
+    letter-spacing:0.02em;
+    box-shadow:0 0 0 rgba(224,164,88,0);
+    transition:box-shadow 0.4s ease, border-color 0.4s ease, transform 0.3s ease, color 0.4s ease;
+  }
+  .words-button:hover{
+    border-color:var(--amber);
+    color:var(--amber-soft);
+    box-shadow:0 0 26px rgba(224,164,88,0.25);
+    transform:translateY(-2px);
+  }
+  .words-button:focus-visible{outline:2px solid var(--amber);outline-offset:4px;}
+
+  .words-overlay{
+    position:fixed;inset:0;
+    z-index:1000;
+    background:rgba(10,7,5,0.94);
+    backdrop-filter:blur(4px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.5s ease;
+    overflow:hidden;
+  }
+  .words-overlay.open{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .words-close{
+    position:absolute;
+    top:22px;right:24px;
+    background:none;
+    border:1px solid rgba(243,230,201,0.3);
+    color:var(--cream);
+    width:36px;height:36px;
+    border-radius:50%;
+    font-size:14px;
+    cursor:pointer;
+    z-index:5;
+    transition:border-color 0.3s, color 0.3s;
+  }
+  .words-close:hover{border-color:var(--amber);color:var(--amber-soft);}
+
+  .words-hint{
+    position:absolute;
+    top:26px;left:50%;
+    transform:translateX(-50%);
+    font-family:'Special Elite',monospace;
+    font-size:10px;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:rgba(224,164,88,0.7);
+    z-index:5;
+    text-align:center;
+    width:100%;
+  }
+
+  .words-book{
+    display:flex;
+    align-items:stretch;
+    width:min(920px,92vw);
+    max-height:74vh;
+    position:relative;
+    box-shadow:0 30px 80px rgba(0,0,0,0.6);
+  }
+  .words-book::after{
+    content:'';
+    position:absolute;
+    top:0;bottom:0;left:50%;
+    width:14px;
+    margin-left:-7px;
+    background:linear-gradient(90deg, rgba(0,0,0,0.18), rgba(0,0,0,0.32) 50%, rgba(0,0,0,0.18));
+    z-index:3;
+    pointer-events:none;
+  }
+
+  .words-paper{
+    flex:1 1 50%;
+    min-width:0;
+    max-height:74vh;
+    overflow-y:auto;
+    background:var(--cream);
+    color:#3a2a17;
+    padding:44px 34px;
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:1.22rem;
+    line-height:1.85;
+    z-index:2;
+  }
+  .words-page.left .words-paper{border-radius:2px 0 0 2px;}
+  .words-page.right .words-paper{border-radius:0 2px 2px 0;}
+
+  .words-page{
+    flex:1 1 50%;
+    min-width:0;
+    transition:transform 0.9s cubic-bezier(.4,0,.2,1), opacity 0.9s ease;
+  }
+
+  .words-book.merging .words-page.left{
+    transform:translateX(55%) rotateY(-8deg);
+    opacity:0;
+  }
+  .words-book.merging .words-page.right{
+    transform:translateX(-55%) rotateY(8deg);
+    opacity:0;
+  }
+  .words-book.merging::after{
+    opacity:0;
+    transition:opacity 0.5s ease;
+  }
+  .words-book.hidden{display:none;}
+
+  .merge-flash{
+    position:fixed;
+    inset:0;
+    z-index:6;
+    background:radial-gradient(circle at 50% 50%, rgba(242,201,138,0.9), rgba(224,164,88,0) 60%);
+    opacity:0;
+    pointer-events:none;
+  }
+  .merge-flash.flashing{
+    animation:merge-flash-anim 0.9s ease forwards;
+  }
+  @keyframes merge-flash-anim{
+    0%{opacity:0;}
+    45%{opacity:0.85;}
+    100%{opacity:0;}
+  }
+
+  .fusion-button{
+    margin-top:34px;
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:1.1rem;
+    color:var(--cream);
+    background:linear-gradient(180deg, rgba(224,164,88,0.1), transparent);
+    border:1px solid rgba(224,164,88,0.45);
+    padding:13px 34px;
+    border-radius:999px;
+    cursor:pointer;
+    opacity:0;
+    transform:translateY(8px);
+    pointer-events:none;
+    transition:opacity 0.7s ease, transform 0.7s ease, box-shadow 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+  }
+  .fusion-button.visible{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+  .fusion-button:hover{
+    border-color:var(--amber);
+    color:var(--amber-soft);
+    box-shadow:0 0 26px rgba(224,164,88,0.28);
+  }
+  .fusion-button:focus-visible{outline:2px solid var(--amber);outline-offset:4px;}
+
+  .merged-page{
+    width:min(700px,92vw);
+    max-height:80vh;
+    overflow-y:auto;
+    background:var(--cream);
+    color:#3a2a17;
+    padding:56px 46px;
+    box-shadow:0 34px 90px rgba(0,0,0,0.65);
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(1.3rem,2vw + 0.8rem,1.65rem);
+    line-height:1.75;
+    display:none;
+    opacity:0;
+    transform:scale(0.94);
+    transition:opacity 0.8s ease, transform 0.8s cubic-bezier(.2,.8,.3,1);
+  }
+  .merged-page.open{
+    display:block;
+    opacity:1;
+    transform:scale(1);
+  }
+  .merged-epigraph{
+    font-style:italic;
+    font-size:0.75em;
+    color:#7a3030;
+    text-align:center;
+    margin-bottom:30px;
+    padding-bottom:22px;
+    border-bottom:1px solid rgba(122,48,48,0.3);
+  }
+  .merged-page p{margin-bottom:22px;}
+  .merged-closing{
+    color:#7a3030;
+    font-weight:600;
+    text-align:center;
+    margin-bottom:0 !important;
+    padding-top:6px;
+  }
+
+  .placed-word{
+    color:#3a2a17;
+    text-shadow:0 0 0 rgba(224,164,88,0);
+    animation:word-settle 1.1s ease forwards;
+  }
+  @keyframes word-settle{
+    0%{
+      color:var(--amber-soft);
+      text-shadow:0 0 16px rgba(224,164,88,0.95), 0 0 30px rgba(224,164,88,0.6);
+    }
+    100%{
+      color:#3a2a17;
+      text-shadow:0 0 0 rgba(224,164,88,0);
+    }
+  }
+
+  .floating-word{
+    position:absolute;
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(1.2rem,3.2vw,1.9rem);
+    color:var(--amber-soft);
+    text-shadow:0 0 14px rgba(224,164,88,0.6);
+    padding:6px 10px;
+    z-index:3;
+    animation:word-float-in 0.9s cubic-bezier(.2,.8,.3,1) forwards, word-breathe 2.2s ease-in-out infinite 0.9s;
+  }
+  .floating-word.flying{
+    transition:transform 0.75s cubic-bezier(.45,0,.2,1), opacity 0.75s ease-in;
+    transform:translate(var(--dx,0), var(--dy,0)) scale(0.4);
+    opacity:0;
+    animation:none;
+  }
+  @keyframes word-float-in{
+    from{opacity:0;transform:translateY(14px) scale(0.88);}
+    to{opacity:1;transform:translateY(0) scale(1);}
+  }
+  @keyframes word-breathe{
+    0%,100%{text-shadow:0 0 12px rgba(224,164,88,0.5);}
+    50%{text-shadow:0 0 20px rgba(224,164,88,0.85);}
+  }
+
+  @media (max-width:700px){
+    .words-book{
+      flex-direction:column;
+      width:min(420px,90vw);
+      max-height:80vh;
+      overflow-y:auto;
+    }
+    .words-book::after{
+      top:50%;bottom:auto;left:0;right:0;width:auto;height:14px;
+      margin-left:0;margin-top:-7px;
+      background:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.32) 50%, rgba(0,0,0,0.18));
+    }
+    .words-page.left .words-paper{border-radius:2px 2px 0 0;}
+    .words-page.right .words-paper{border-radius:0 0 2px 2px;}
+    .words-paper{font-size:1.05rem;padding:28px 24px;max-height:none;overflow-y:visible;}
+    .merged-page{padding:36px 26px;font-size:1.15rem;}
+  }
+
+  /* ---------- APAGAR ---------- */
+  .power-button{
+    position:fixed;
+    bottom:22px;right:22px;
+    z-index:1500;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    background:rgba(18,12,8,0.72);
+    border:1px solid rgba(224,164,88,0.45);
+    color:var(--amber-soft);
+    font-family:'Special Elite',monospace;
+    font-size:10px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    padding:11px 20px 11px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    opacity:0.85;
+    text-shadow:0 0 8px rgba(224,164,88,0.85), 0 0 18px rgba(224,164,88,0.45);
+    box-shadow:0 0 16px rgba(224,164,88,0.18);
+    transition:opacity 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease;
+  }
+  .power-icon{
+    flex:none;
+    display:block;
+    filter:drop-shadow(0 0 6px rgba(224,164,88,0.85)) drop-shadow(0 0 12px rgba(224,164,88,0.4));
+  }
+  .power-button.ready{
+    opacity:1;
+    border-color:var(--amber);
+    box-shadow:0 0 26px rgba(224,164,88,0.35);
+  }
+  .power-button.ready .power-icon{
+    filter:drop-shadow(0 0 8px rgba(224,164,88,1)) drop-shadow(0 0 16px rgba(224,164,88,0.6));
+  }
+  .power-button.ready:hover{
+    opacity:1;
+    transform:scale(1.05);
+    border-color:var(--amber);
+    color:var(--cream);
+    box-shadow:0 0 32px rgba(224,164,88,0.55);
+  }
+  .power-button:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+
+  .power-hint{
+    position:fixed;
+    bottom:66px;right:22px;
+    z-index:1500;
+    background:rgba(18,12,8,0.92);
+    border:1px solid rgba(224,164,88,0.4);
+    color:var(--cream);
+    font-family:'Jost',sans-serif;
+    font-size:12px;
+    line-height:1.4;
+    padding:11px 16px;
+    border-radius:8px;
+    max-width:210px;
+    text-align:center;
+    opacity:0;
+    transform:translateY(6px);
+    pointer-events:none;
+    box-shadow:0 10px 26px rgba(0,0,0,0.45);
+    transition:opacity 0.35s ease, transform 0.35s ease;
+  }
+  .power-hint.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  .power-overlay{
+    position:fixed;inset:0;
+    z-index:2000;
+    background:#000;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 1.4s ease;
+  }
+  .power-overlay.active{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  /* Windows-style loading ring shown right after clicking apagar */
+  .power-loader{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%) scale(0.9);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.4s ease, transform 0.4s ease;
+  }
+  .power-loader.show{
+    opacity:1;
+    transform:translate(-50%,-50%) scale(1);
+  }
+  .power-loader-ring{
+    display:block;
+    width:52px;height:52px;
+    border-radius:50%;
+    border:3px solid rgba(224,164,88,0.18);
+    border-top-color:var(--amber-soft);
+    box-shadow:0 0 20px rgba(224,164,88,0.35);
+    animation:power-spin 0.9s linear infinite;
+  }
+  @keyframes power-spin{
+    to{transform:rotate(360deg);}
+  }
+
+  .power-text{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:100%;
+    max-width:640px;
+    text-align:center;
+    padding:0 24px;
+    opacity:0;
+    transition:opacity 1.3s ease;
+  }
+  .power-text.show{opacity:1;}
+  .power-text.fade-out{
+    opacity:0 !important;
+    transition:opacity 2.2s ease !important;
+  }
+
+  .power-text p{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-weight:600;
+    color:var(--amber-soft);
+    text-shadow:0 0 18px rgba(224,164,88,0.85), 0 0 42px rgba(224,164,88,0.5);
+  }
+  .power-text p:first-child{
+    font-size:clamp(1.8rem,5vw,3rem);
+    margin-bottom:18px;
+  }
+  .power-sub{
+    font-family:'Jost',sans-serif !important;
+    font-style:normal !important;
+    font-weight:300 !important;
+    font-size:0.95rem;
+    letter-spacing:0.08em;
+    color:var(--cream) !important;
+    text-shadow:0 0 12px rgba(224,164,88,0.4) !important;
+  }
+
+  /* final "screen power off" flourish */
+  .power-off-flash{
+    position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 50%, rgba(255,247,224,0.95), rgba(255,247,224,0) 70%);
+    opacity:0;
+    pointer-events:none;
+  }
+  .power-off-flash.flash{
+    animation:power-off-flash-anim 0.9s ease-out forwards;
+  }
+  @keyframes power-off-flash-anim{
+    0%{opacity:0;}
+    12%{opacity:1;}
+    100%{opacity:0;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+
+    *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}
+    html{scroll-behavior:auto;}
+  }
+
+  @media (max-width:520px){
+    .frame-art{height:150px;}
+    .envelope-flap{border-left-width:120px;border-right-width:120px;border-top-width:75px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain-overlay"></div>
+
+<div class="ambient-dark" id="ambientDark"></div>
+<div class="ambient-light" id="ambientLight">
+  <div class="ambient-beam"></div>
+  <div class="ambient-glow"></div>
+</div>
+
+<!-- ======== HERO ======== -->
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-eyebrow">una pequeña historia para ti</p>
+    <h1 class="hero-title" id="heroTitle"></h1>
+    <p class="hero-date">30 de agosto — cinco meses</p>
+    <button class="scroll-cue" id="scrollCue">▾ mira esta pequeña historia</button>
+  </div>
+</section>
+
+<!-- ======== FILM REEL ======== -->
+<section class="reel-section">
+  <p class="reel-label">— desliza para pasar los fotogramas —</p>
+  <div class="filmstrip-wrap">
+    <div class="filmstrip" id="filmstrip">
+
+      <div class="frame">
+        <div class="sprockets top"></div>
+        <div class="frame-art">
+          <svg viewBox="0 0 120 100" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="35" cy="52" r="17"/>
+            <circle cx="85" cy="52" r="17"/>
+            <path d="M55 46 l8 -6 l-3 10 l8 -4 l-9 16" opacity="0.9"/>
+            <circle cx="35" cy="52" r="2.2" fill="currentColor" stroke="none" opacity="0.6"/>
+            <circle cx="85" cy="52" r="2.2" fill="currentColor" stroke="none" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="frame-caption">
+          <span class="frame-number">Capítulo I</span>
+          <h3>El primer hola</h3>
+          <p>Gracias a Mudae hubo una conexión inesperada entre ambos.</p>
+        </div>
+        <div class="sprockets bottom"></div>
+      </div>
+
+      <div class="frame">
+        <div class="sprockets top"></div>
+        <div class="frame-art">
+          <svg viewBox="0 0 120 100" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 32 h48 a6 6 0 0 1 6 6 v18 a6 6 0 0 1 -6 6 h-30 l-10 10 v-10 h-8 a6 6 0 0 1 -6 -6 v-18 a6 6 0 0 1 6 -6 z"/>
+            <path d="M52 56 h44 a6 6 0 0 0 6 -6 v-14 a6 6 0 0 0 -6 -6 h-30" opacity="0.55"/>
+            <circle cx="32" cy="50" r="1.6" fill="currentColor" stroke="none"/>
+            <circle cx="42" cy="50" r="1.6" fill="currentColor" stroke="none"/>
+            <circle cx="52" cy="50" r="1.6" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="frame-caption">
+          <span class="frame-number">Capítulo II</span>
+          <h3>La plática constante</h3>
+          <p>De un momento a otro, pasó de ser algo casual a algo mucho más seguido entre los dos.</p>
+        </div>
+        <div class="sprockets bottom"></div>
+      </div>
+
+      <div class="frame">
+        <div class="sprockets top"></div>
+        <div class="frame-art">
+          <svg viewBox="0 0 120 100" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M42 24 h36 M42 76 h36" stroke-width="3"/>
+            <path d="M44 24 q0 20 16 26 q16 -6 16 -26" opacity="0.8"/>
+            <path d="M44 76 q0 -20 16 -26 q16 6 16 26" opacity="0.8"/>
+            <circle cx="60" cy="50" r="1.8" fill="currentColor" stroke="none"/>
+            <path d="M60 44 v-8" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="frame-caption">
+          <span class="frame-number">Capítulo III</span>
+          <h3>El tiempo compartido</h3>
+          <p>Con los días, el tiempo entre tú y yo se fue volviendo cada vez más intenso y constante.</p>
+        </div>
+        <div class="sprockets bottom"></div>
+      </div>
+
+      <div class="frame">
+        <div class="sprockets top"></div>
+        <div class="frame-art">
+          <svg viewBox="0 0 120 100" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M34 52 c0 -10 8 -14 12 -14 c4 0 8 4 8 4 s4 -4 8 -4 c4 0 12 4 12 14 c0 12 -20 24 -20 24 s-20 -12 -20 -24z" transform="translate(-6,-2) scale(0.85)" />
+            <path d="M62 52 c0 -10 8 -14 12 -14 c4 0 8 4 8 4 s4 -4 8 -4 c4 0 12 4 12 14 c0 12 -20 24 -20 24 s-20 -12 -20 -24z" transform="translate(6,-2) scale(0.85)" />
+            <path d="M50 50 q10 -6 20 0" opacity="0.45" stroke-dasharray="2 4"/>
+          </svg>
+        </div>
+        <div class="frame-caption">
+          <span class="frame-number">Capítulo IV</span>
+          <h3>El sentimiento mutuo</h3>
+          <p>Con el tiempo nos fuimos sintiendo más y más apegados, atrayéndonos poco a poco el uno al otro.</p>
+        </div>
+        <div class="sprockets bottom"></div>
+      </div>
+
+      <div class="frame">
+        <div class="sprockets top"></div>
+        <div class="frame-art">
+          <svg viewBox="0 0 120 100" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="28" y="28" width="64" height="52" rx="4"/>
+            <path d="M28 42 h64" />
+            <path d="M42 28 v-6 M78 28 v-6" opacity="0.6"/>
+            <circle cx="60" cy="62" r="10"/>
+            <path d="M60 58 c0 -3 3 -4 4 -2 c1 -2 4 -1 4 2 c0 3 -4 5 -4 5 s-4 -2 -4 -5z" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="frame-caption">
+          <span class="frame-number">Capítulo V</span>
+          <h3>El día por fin llegó</h3>
+          <p>El 30 se volvió el día en que nos convertimos en pareja: en que me volví tu novio y tú mi novia.</p>
+        </div>
+        <div class="sprockets bottom"></div>
+      </div>
+
+      <div class="frame">
+        <div class="sprockets top"></div>
+        <div class="frame-art">
+          <svg viewBox="0 0 120 100" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 52 a14 14 0 0 1 4 -27 a18 18 0 0 1 34 -6 a13 13 0 0 1 14 21 a12 12 0 0 1 -8 22 h-40 a12 12 0 0 1 -4 -10z" opacity="0.85"/>
+            <path d="M42 68 l-4 10 M58 68 l-4 12 M74 68 l-4 10" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="frame-caption">
+          <span class="frame-number">Capítulo VI</span>
+          <h3>Los días malos</h3>
+          <p>Así como hay días buenos, también existen los días malos.</p>
+        </div>
+        <div class="sprockets bottom"></div>
+      </div>
+
+      <div class="frame">
+        <div class="sprockets top"></div>
+        <div class="frame-art">
+          <svg viewBox="0 0 120 100" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M30 46 a13 13 0 0 1 4 -25 a17 17 0 0 1 32 -6 a12 12 0 0 1 13 20 a11 11 0 0 1 -7 20 h-38 a11 11 0 0 1 -4 -9z" opacity="0.85"/>
+            <path d="M60 66 c-6 8 -6 14 0 18 c6 -4 6 -10 0 -18z" fill="currentColor" stroke="none" opacity="0.8"/>
+            <path d="M40 70 l-3 8 M80 70 l-3 8" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="frame-caption">
+          <span class="frame-number">Capítulo VII</span>
+          <h3>Los días tristes</h3>
+          <p>Y así como hay días malos, también existen días horribles y tristes.</p>
+        </div>
+        <div class="sprockets bottom"></div>
+      </div>
+
+      <div class="frame">
+        <div class="sprockets top"></div>
+        <div class="frame-art">
+          <svg viewBox="0 0 120 100" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 34 v14 M32 30 v14 M44 34 v14" opacity="0.55"/>
+            <path d="M76 34 v14 M88 30 v14 M100 34 v14" opacity="0.55"/>
+            <path d="M60 30 c-9 0 -16 7 -16 15 c0 10 16 24 16 24 s16 -14 16 -24 c0 -8 -7 -15 -16 -15z"/>
+          </svg>
+        </div>
+        <div class="frame-caption">
+          <span class="frame-number">Capítulo VIII</span>
+          <h3>El amor supera todo límite</h3>
+          <p>Nuestro amor y cariño mutuo pueden más que cualquier problema.</p>
+        </div>
+        <div class="sprockets bottom"></div>
+      </div>
+
+      <div class="frame">
+        <div class="sprockets top"></div>
+        <div class="frame-art">
+          <svg viewBox="0 0 120 100" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 66 h80" opacity="0.6"/>
+            <path d="M60 66 v-10 c0 -8 -6 -10 -6 -16 c0 -4 3 -6 6 -6 c3 0 6 2 6 6 c0 6 -6 8 -6 16 v10z"/>
+            <path d="M52 44 l-3 -6 M68 44 l3 -6" opacity="0.5"/>
+            <path d="M30 30 a30 30 0 0 1 60 0" opacity="0.35" stroke-dasharray="2 5"/>
+          </svg>
+        </div>
+        <div class="frame-caption">
+          <span class="frame-number">Capítulo IX</span>
+          <h3>El amor que vuelve a nacer</h3>
+          <p>Después de días buenos y días de oscuridad, nuestro amor sigue creciendo, y tú y yo lo cuidamos con mucho cariño.</p>
+        </div>
+        <div class="sprockets bottom"></div>
+      </div>
+
+      <div class="frame">
+        <div class="sprockets top"></div>
+        <div class="frame-art">
+          <svg viewBox="0 0 120 100" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M36 50 a12 12 0 1 0 0.1 0 M84 50 a12 12 0 1 0 -0.1 0" opacity="0.9"/>
+            <path d="M48 50 q12 -14 24 0 q-12 14 -24 0z" opacity="0.9"/>
+            <path d="M22 26 l3 6 l6 3 l-6 3 l-3 6 l-3 -6 l-6 -3 l6 -3 z" opacity="0.7"/>
+            <path d="M96 66 l2.5 5 l5 2.5 l-5 2.5 l-2.5 5 l-2.5 -5 l-5 -2.5 l5 -2.5 z" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="frame-caption">
+          <span class="frame-number">Capítulo X</span>
+          <h3>Tu amor es mágico</h3>
+          <p>Cinco meses ya cumplidos, y me gustaría pasar contigo toda mi vida escribiendo muchos capítulos más.</p>
+        </div>
+        <div class="sprockets bottom"></div>
+      </div>
+
+    </div>
+  </div>
+  <p class="reel-hint">→</p>
+</section>
+
+<!-- ======== CINEMA ======== -->
+<section class="cinema-section">
+  <p class="reel-label">— toma asiento —</p>
+  <div class="cinema-frame">
+    <div class="pediment">
+      <span class="pediment-line"></span>
+      <span class="pediment-medallion">♥</span>
+      <span class="pediment-line"></span>
+    </div>
+    <div class="marquee">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <p class="marquee-title">nuestra canción</p>
+    <div class="frame-trim">
+      <div class="screen-wrap">
+        <div class="curtain left"></div>
+        <div class="screen">
+          <iframe src="https://www.youtube.com/embed/Z3qNzVGexBs" title="Nuestra canción" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+          <div class="screen-vignette"></div>
+        </div>
+        <div class="curtain right"></div>
+      </div>
+    </div>
+    <div class="cinema-shelf"></div>
+  </div>
+</section>
+
+<!-- ======== LETTER ======== -->
+<section class="letter-section">
+  <div class="envelope" id="envelope">
+    <div class="envelope-seal">B</div>
+    <div class="envelope-flap"></div>
+    <div class="envelope-body">
+      <p>toca para abrir</p>
+    </div>
+  </div>
+
+  <div class="letter" id="letter">
+    <p>5 meses han llegado, y han sido una maravilla cada uno de los días que pasé contigo. 5 meses desde que decidimos pasar el tiempo juntos. 5 meses en los que aceptamos ser el uno para el otro.</p>
+    <p>5 meses en los que, hoy, doy muchas gracias por haberme elegido. Te agradezco por haberme elegido sobre todo y sobre todos. El amor y la gratitud que tengo por ti van más allá de lo que puedo explicar.</p>
+    <p>Muchas gracias, mi amor, por estar conmigo todo el tiempo, cada día y cada segundo. Te amo, y le pido a Dios y al mundo que estés conmigo toda la vida.</p>
+    <p class="signature">Con mucho amor, Becker</p>
+  </div>
+</section>
+
+<!-- ======== PALABRAS ======== -->
+<section class="words-cta">
+  <button class="words-button" id="openWordsBtn">Mis palabras para ti</button>
+</section>
+
+<div class="words-overlay" id="wordsOverlay">
+  <div class="merge-flash" id="mergeFlash"></div>
+  <button class="words-close" id="closeWordsBtn" aria-label="Cerrar">✕</button>
+  <p class="words-hint" id="wordsHint">cada palabra encuentra su lugar</p>
+  <div class="words-book" id="wordsBook">
+    <div class="words-page left">
+      <div class="words-paper" id="wordsPaperLeft"></div>
+    </div>
+    <div class="words-page right">
+      <div class="words-paper" id="wordsPaperRight"></div>
+    </div>
+  </div>
+  <button class="fusion-button" id="fusionBtn">Fusionar textos</button>
+  <div class="merged-page" id="mergedPage">
+    <p class="merged-epigraph">Palabras de felicidad y amor que salen del corazón de un hombre enamorado de su amada novia.</p>
+    <p>Hola, amor, en este espacio solo quiero decir de lo orgulloso que me haces sentir, de lo amado que me haces sentir y de la felicidad que me das. Muchas gracias por todo, por hacerme sentir especial, por alagarme y por siempre decirme lo mucho que me amas y lo lindo que soy para ti. Realmente estoy agradecido. Te amo.</p>
+    <p>El proceso de amarte y de saber cosas nuevas de ti conforme pasan los días es maravilloso, bonito, mágico y bello. Realmente has sido mi salvavidas, mi sustento, mi ayuda, mi felicidad, mi emoción más pura y fuerte. Has sido el calor para mi corazón y has sido el sustento de mis días. Eres magia, eres felicidad, eres todo lo que yo más amo y quiero. Realmente no tengo palabras para agradecer la felicidad que me brindas. Te amo y quiero.</p>
+    <p>Eres lo que pienso al dormir y al despertar, eres el aire para mis pulmones, eres la felicidad para mi corazón, eres tranquilidad para mi mente. Eres simplemente lo más bello que tengo y tendré. Te amo y quiero.</p>
+    <p class="merged-closing">Algún día nos veremos y podré decirlo en persona, poder besarte y abrazarte. Con la ayuda de Dios se podrá. Te amo, mi amor, felices 5 meses.</p>
+  </div>
+</div>
+
+<footer>cinco meses · con todo mi cariño</footer>
+
+<button class="power-button" id="powerBtn" aria-label="Apagar">
+  <svg class="power-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.5v8.5"/>
+    <path d="M6.4 5.8a8 8 0 1 0 11.2 0"/>
+  </svg>
+  <span>apagar</span>
+</button>
+<p class="power-hint" id="powerHint">necesitas fusionar los textos primero</p>
+<div class="power-overlay" id="powerOverlay">
+  <div class="power-loader" id="powerLoader" aria-hidden="true">
+    <span class="power-loader-ring"></span>
+  </div>
+  <div class="power-text">
+    <p>Te amo mi amor</p>
+    <p class="power-sub">Con mucho cariño para Angela, de Becker</p>
+  </div>
+  <div class="power-off-flash" id="powerOffFlash"></div>
+</div>
+
+<script>
+(function(){
+  // ---- Ambient light follows the cursor + darkens away from top-center ----
+  const root = document.documentElement;
+  const MAX_DARK = 0.7; // zone-based extra darkening on top of the cursor vignette
+  // "sweet spot" is top-center: brightest / no darkening there
+  const sweet = { x:0.5, y:0.12 };
+  const farthestCorner = Math.sqrt(
+    Math.pow(Math.max(sweet.x, 1 - sweet.x), 2) +
+    Math.pow(Math.max(sweet.y, 1 - sweet.y), 2)
+  );
+
+  let pending = false, lastX = window.innerWidth/2, lastY = window.innerHeight*0.14;
+
+  function applyLight(clientX, clientY){
+    const xPct = clientX / window.innerWidth;
+    const yPct = clientY / window.innerHeight;
+
+    root.style.setProperty('--mx', (xPct*100).toFixed(2) + '%');
+    root.style.setProperty('--my', (yPct*100).toFixed(2) + '%');
+
+    const dx = xPct - sweet.x;
+    const dy = yPct - sweet.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    const ratio = Math.min(dist / farthestCorner, 1);
+    const darkness = (ratio * MAX_DARK).toFixed(3);
+
+    root.style.setProperty('--dark-op', darkness);
+    pending = false;
+  }
+
+  function queueLight(x, y){
+    lastX = x; lastY = y;
+    if(!pending){
+      pending = true;
+      requestAnimationFrame(()=>applyLight(lastX, lastY));
+    }
+  }
+
+  window.addEventListener('pointermove', (e)=>queueLight(e.clientX, e.clientY), {passive:true});
+  window.addEventListener('touchmove', (e)=>{
+    if(e.touches && e.touches[0]) queueLight(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive:true});
+
+  // initial position: top-center, fully lit
+  applyLight(lastX, lastY);
+
+  // ---- Ambient light particles (random flickering dust motes) ----
+  const ambient = document.getElementById('ambientLight');
+  const PARTICLE_COUNT = 26;
+  for(let i=0;i<PARTICLE_COUNT;i++){
+    const p = document.createElement('div');
+    p.className = 'light-particle';
+    const size = (Math.random()*3 + 1.5).toFixed(1); // 1.5px - 4.5px
+    const top = (Math.random()*100).toFixed(2);
+    const left = (Math.random()*100).toFixed(2);
+    const duration = (Math.random()*5 + 3).toFixed(2); // 3s - 8s
+    const delay = (Math.random()*8).toFixed(2); // 0s - 8s
+    const peakOpacity = (Math.random()*0.5 + 0.4).toFixed(2); // 0.4 - 0.9
+    const glow = (size*3).toFixed(1);
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.top = top + '%';
+    p.style.left = left + '%';
+    p.style.boxShadow = `0 0 ${glow}px ${(size/2).toFixed(1)}px rgba(242,201,138,0.8)`;
+    p.style.animationDuration = duration + 's';
+    p.style.animationDelay = delay + 's';
+    p.style.setProperty('--p-op', peakOpacity);
+    ambient.appendChild(p);
+  }
+
+  // ---- Hero title letter-by-letter flicker ----
+  const title = document.getElementById('heroTitle');
+  const text = 'Cinco Meses';
+  text.split('').forEach((ch,i)=>{
+    const span = document.createElement('span');
+    span.textContent = ch === ' ' ? '\u00A0' : ch;
+    span.style.animationDelay = (0.15 + i*0.06) + 's';
+    title.appendChild(span);
+  });
+
+  // ---- Scroll cue ----
+  document.getElementById('scrollCue').addEventListener('click', ()=>{
+    document.querySelector('.reel-section').scrollIntoView({behavior:'smooth'});
+  });
+
+  // ---- Frame reveal on scroll into view ----
+  const frames = document.querySelectorAll('.frame');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('visible'); }
+    });
+  }, {threshold:0.3});
+  frames.forEach(f=>io.observe(f));
+
+  // ---- Filmstrip drag-to-scroll (desktop mouse) ----
+  const strip = document.getElementById('filmstrip');
+  let isDown = false, startX, scrollLeft;
+  strip.addEventListener('mousedown', (e)=>{
+    isDown = true;
+    strip.classList.add('dragging');
+    startX = e.pageX - strip.offsetLeft;
+    scrollLeft = strip.scrollLeft;
+  });
+  ['mouseleave','mouseup'].forEach(evt=>{
+    strip.addEventListener(evt, ()=>{ isDown=false; strip.classList.remove('dragging'); });
+  });
+  strip.addEventListener('mousemove', (e)=>{
+    if(!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - strip.offsetLeft;
+    strip.scrollLeft = scrollLeft - (x - startX) * 1.4;
+  });
+
+  // ---- Envelope open ----
+  const envelope = document.getElementById('envelope');
+  const letter = document.getElementById('letter');
+  envelope.addEventListener('click', ()=>{
+    const opening = !envelope.classList.contains('open');
+    envelope.classList.toggle('open');
+    if(opening){
+      setTimeout(()=> letter.classList.add('open'), 350);
+    } else {
+      letter.classList.remove('open');
+    }
+  });
+  envelope.setAttribute('tabindex','0');
+  envelope.setAttribute('role','button');
+  envelope.setAttribute('aria-label','Abrir carta');
+  envelope.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); envelope.click(); }
+  });
+
+  // ---- Palabras: dos páginas, misma dinámica y ritmo ----
+  const latinText = "Salve, mi amor. Gratias tibi agere volo pro tempore quod una egimus. Vere felix sum; his mensibus multa a te didici, tuque a me. Dies et laetos et difficiles communicavimus, atque per omnia una fuimus. Gratias ago pro amore ingenti et absoluto quem mihi praestitisti. Homo mirabilis es, et gratias ago quod tecum sum.";
+  const spanishText = "Hola, mi amor. Quiero agradecerte por el tiempo que hemos pasado juntos. Soy verdaderamente feliz; durante estos meses he aprendido mucho de ti, y tú de mí. Hemos compartido días felices y difíciles, y hemos estado juntos en todo momento. Te agradezco el amor inmenso e incondicional que me has demostrado. Eres una persona maravillosa y estoy agradecido de estar contigo.";
+  const latinWords = latinText.split(' ');
+  const spanishWords = spanishText.split(' ');
+
+  const openBtn = document.getElementById('openWordsBtn');
+  const closeBtn = document.getElementById('closeWordsBtn');
+  const wordsOverlay = document.getElementById('wordsOverlay');
+  const wordsPaperLeft = document.getElementById('wordsPaperLeft');
+  const wordsPaperRight = document.getElementById('wordsPaperRight');
+  const wordsBook = document.getElementById('wordsBook');
+  const wordsHint = document.getElementById('wordsHint');
+  const fusionBtn = document.getElementById('fusionBtn');
+  const mergedPage = document.getElementById('mergedPage');
+  const mergeFlash = document.getElementById('mergeFlash');
+
+  function makeWordStream(words, paperEl, onDone){
+    let wordIndex = 0;
+    let spawnTimer = null;
+    let flyTimer = null;
+    let settleTimer = null;
+    const activeWordEls = new Set();
+
+    function clearActiveWords(){
+      activeWordEls.forEach(el => el.remove());
+      activeWordEls.clear();
+    }
+
+    function spawnNextWord(){
+      if(wordIndex >= words.length){ return; }
+      const word = words[wordIndex];
+      wordIndex++;
+
+      const el = document.createElement('span');
+      el.className = 'floating-word';
+      el.textContent = word;
+      const top = 14 + Math.random() * 62;
+      const left = 8 + Math.random() * 80;
+      el.style.top = top + '%';
+      el.style.left = left + '%';
+      wordsOverlay.appendChild(el);
+      activeWordEls.add(el);
+
+      requestAnimationFrame(()=>{
+        const wordRect = el.getBoundingClientRect();
+        const paperRect = paperEl.getBoundingClientRect();
+        const dx = (paperRect.left + paperRect.width/2) - (wordRect.left + wordRect.width/2);
+        const dy = (paperRect.top + paperRect.height/2) - (wordRect.top + wordRect.height/2);
+        el.style.setProperty('--dx', dx + 'px');
+        el.style.setProperty('--dy', dy + 'px');
+      });
+
+      flyTimer = setTimeout(()=>{
+        el.classList.add('flying');
+        settleTimer = setTimeout(()=>{
+          el.remove();
+          activeWordEls.delete(el);
+          const span = document.createElement('span');
+          span.className = 'placed-word';
+          span.textContent = word + ' ';
+          paperEl.appendChild(span);
+          paperEl.scrollTop = paperEl.scrollHeight;
+          if(wordIndex >= words.length && typeof onDone === 'function'){ onDone(); }
+        }, 750);
+      }, 950);
+
+      if(wordIndex < words.length){
+        const delay = 1900 + Math.random() * 900;
+        spawnTimer = setTimeout(spawnNextWord, delay);
+      }
+    }
+
+    function start(initialDelay){
+      wordIndex = 0;
+      paperEl.innerHTML = '';
+      clearTimeout(spawnTimer);
+      clearTimeout(flyTimer);
+      clearTimeout(settleTimer);
+      clearActiveWords();
+      spawnTimer = setTimeout(spawnNextWord, initialDelay);
+    }
+
+    function stop(){
+      clearTimeout(spawnTimer);
+      clearTimeout(flyTimer);
+      clearTimeout(settleTimer);
+      clearActiveWords();
+    }
+
+    return { start, stop };
+  }
+
+  let latinDone = false;
+  let spanishDone = false;
+
+  function checkBothDone(){
+    if(latinDone && spanishDone){
+      fusionBtn.classList.add('visible');
+    }
+  }
+
+  const latinStream = makeWordStream(latinWords, wordsPaperLeft, ()=>{ latinDone = true; checkBothDone(); });
+  const spanishStream = makeWordStream(spanishWords, wordsPaperRight, ()=>{ spanishDone = true; checkBothDone(); });
+
+  function openWords(){
+    wordsOverlay.classList.add('open');
+    wordsBook.classList.remove('merging', 'hidden');
+    fusionBtn.classList.remove('visible');
+    mergedPage.classList.remove('open');
+    wordsHint.style.opacity = '1';
+    latinDone = false;
+    spanishDone = false;
+    latinStream.start(400);
+    spanishStream.start(700);
+  }
+
+  function closeWords(){
+    wordsOverlay.classList.remove('open');
+    latinStream.stop();
+    spanishStream.stop();
+  }
+
+  function fuseTexts(){
+    fusionBtn.classList.remove('visible');
+    wordsHint.style.transition = 'opacity 0.5s ease';
+    wordsHint.style.opacity = '0';
+    wordsBook.classList.add('merging');
+    mergeFlash.classList.add('flashing');
+    setTimeout(()=>{
+      wordsBook.classList.add('hidden');
+      mergedPage.classList.add('open');
+    }, 800);
+    setTimeout(()=>{
+      mergeFlash.classList.remove('flashing');
+    }, 900);
+    hasFused = true;
+    powerBtn.classList.add('ready');
+  }
+
+  openBtn.addEventListener('click', openWords);
+  closeBtn.addEventListener('click', closeWords);
+  fusionBtn.addEventListener('click', fuseTexts);
+
+  // ---- Apagar: solo funciona después de fusionar los textos ----
+  const powerBtn = document.getElementById('powerBtn');
+  const powerOverlay = document.getElementById('powerOverlay');
+  const powerHint = document.getElementById('powerHint');
+  const powerLoader = document.getElementById('powerLoader');
+  const powerOffFlash = document.getElementById('powerOffFlash');
+  const powerText = document.querySelector('.power-text');
+  let hasFused = false;
+  let powerHintTimer = null;
+  let powerTimers = [];
+
+  function clearPowerTimers(){
+    powerTimers.forEach(t=>clearTimeout(t));
+    powerTimers = [];
+  }
+
+  powerBtn.addEventListener('click', ()=>{
+    if(!hasFused){
+      powerHint.classList.add('show');
+      clearTimeout(powerHintTimer);
+      powerHintTimer = setTimeout(()=>{ powerHint.classList.remove('show'); }, 2400);
+      return;
+    }
+    if(powerOverlay.classList.contains('active')) return; // ya está en curso
+
+    clearPowerTimers();
+    powerText.classList.remove('show','fade-out');
+    powerLoader.classList.remove('show');
+    powerOffFlash.classList.remove('flash');
+
+    // 1) la pantalla se va oscureciendo
+    powerOverlay.classList.add('active');
+
+    // 2) aparece el círculo de carga, estilo Windows
+    powerTimers.push(setTimeout(()=>{
+      powerLoader.classList.add('show');
+    }, 500));
+
+    // 3) el círculo desaparece
+    powerTimers.push(setTimeout(()=>{
+      powerLoader.classList.remove('show');
+    }, 500 + 2200));
+
+    // 4) salen las palabras ya escritas
+    powerTimers.push(setTimeout(()=>{
+      powerText.classList.add('show');
+    }, 500 + 2200 + 450));
+
+    // 5) las palabras se desvanecen
+    powerTimers.push(setTimeout(()=>{
+      powerText.classList.add('fade-out');
+    }, 500 + 2200 + 450 + 6000));
+
+    // 6) apariencia final de apagado (destello y pantalla en negro)
+    powerTimers.push(setTimeout(()=>{
+      powerOffFlash.classList.add('flash');
+    }, 500 + 2200 + 450 + 6000 + 2200));
+  });
+})();
+</script>
+
+</body>
+</html>
